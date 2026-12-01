@@ -1,0 +1,91 @@
+/* ============================================================
+   index.css — Cores, fonte e estilos globais do site inteiro
+   ============================================================ */
+
+/* BLOCO 1: Fonte
+   Carrega a fonte "Poppins" do Google Fonts, parecida com a da
+   imagem de referência. Se não carregar, o navegador usa uma fonte
+   padrão do sistema. */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+/* BLOCO 2: Cores e medidas (variáveis)
+   Para mudar uma cor do site inteiro, altere só aqui.
+   Estas cores foram estimadas a partir da imagem de referência.
+   Quando houver o manual de marca do Grupo Sergipe, é só trocar. */
+:root {
+  /* Tons de azul, do mais escuro ao mais claro */
+  --azul-escuro: #062a6b;
+  --azul-medio: #0a4fc4;
+  --azul-claro: #3b9cf2;
+
+  /* Cor de destaque (usada em "projetos." e nos botões) */
+  --ciano: #5fd4f4;
+
+  /* Cores de texto */
+  --branco: #ffffff;
+  --texto-suave: #dbe9ff;
+
+  /* Efeito "vidro" dos cartões */
+  --vidro: rgba(255, 255, 255, 0.08);
+  --borda-vidro: rgba(255, 255, 255, 0.28);
+
+  /* Medidas */
+  --raio-cartao: 28px;
+  --fonte: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* BLOCO 3: Reset
+   Remove as margens e espaçamentos padrão do navegador, para o
+   visual ficar igual em qualquer aparelho. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* BLOCO 4: Comportamento da página
+   Faz a rolagem ser suave (usada no botão "Deslize e descubra"). */
+html {
+  scroll-behavior: smooth;
+}
+
+/* BLOCO 5: Base da página
+   Fundo azul em degradê, texto branco e a fonte escolhida.
+   O "overflow-x: hidden" evita rolagem para os lados por causa
+   das esferas decorativas. */
+body {
+  font-family: var(--fonte);
+  color: var(--branco);
+  background: linear-gradient(
+    180deg,
+    var(--azul-escuro) 0%,
+    var(--azul-medio) 55%,
+    var(--azul-claro) 100%
+  );
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BLOCO 6: Imagens
+   Nenhuma imagem passa do tamanho da tela. */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* BLOCO 7: Botões e links
+   Herdam a mesma fonte do resto do site. */
+button,
+a {
+  font-family: inherit;
+}
+
+/* BLOCO 8: Container
+   Caixa central que limita a largura do conteúdo. No celular ocupa
+   a tela toda (com uma margem); no computador fica centralizada. */
+.container {
+  width: min(1100px, 100% - 2rem);
+  margin-inline: auto;
+}

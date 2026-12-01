@@ -1,0 +1,96 @@
+/* ============================================================
+   components/Catalogo.css — Visual da seção "Nosso Catálogo"
+   ============================================================ */
+
+/* BLOCO 1: Seção
+   Espaço em cima e embaixo. O "scroll-margin-top" deixa uma folga
+   quando o botão do Hero rola até aqui. */
+.catalogo {
+  padding: 4rem 0;
+  scroll-margin-top: 1rem;
+}
+
+/* BLOCO 2: Cabeçalho (título e texto), centralizado */
+.catalogo__cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+  text-align: center;
+}
+
+/* Pequena linha de destaque acima do título */
+.catalogo__cabecalho::before {
+  content: '';
+  width: 90px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ciano);
+}
+
+/* BLOCO 3: Título
+   O tamanho se ajusta à largura da tela (mínimo 2rem, máximo 3.2rem). */
+.catalogo__titulo {
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Palavra "Catálogo" na cor de destaque */
+.catalogo__destaque {
+  color: var(--ciano);
+}
+
+/* BLOCO 4: Texto de apoio */
+.catalogo__descricao {
+  max-width: 520px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+/* BLOCO 5: Grade dos cartões
+   No celular: um cartão embaixo do outro (fica mais legível).
+   Em telas maiores: os 3 cartões lado a lado. */
+.catalogo__grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .catalogo__grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* BLOCO 6: Fechamento abaixo dos cartões */
+.catalogo__fechamento {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  text-align: center;
+}
+
+.catalogo__linha {
+  width: min(520px, 100%);
+  height: 1px;
+  background: var(--borda-vidro);
+}
+
+.catalogo__slogan {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--branco);
+  text-transform: uppercase;
+}
+
+.catalogo__auditoria {
+  max-width: 720px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}

@@ -1,0 +1,129 @@
+/* ============================================================
+   components/CartaoMaterial.css — Visual do cartão do catálogo
+   ============================================================ */
+
+/* BLOCO 1: Cartão (caixa principal)
+   Efeito "vidro": fundo transparente com desfoque, borda clara e
+   sombra. Os itens ficam empilhados e centralizados. */
+.cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  background: var(--vidro);
+  border: 1px solid var(--borda-vidro);
+  border-radius: var(--raio-cartao);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 32px rgba(3, 20, 60, 0.35);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* BLOCO 2: Efeito ao passar o mouse
+   O cartão sobe um pouco (só aparece no computador). */
+.cartao:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(3, 20, 60, 0.5);
+}
+
+/* BLOCO 3: Capa (área da imagem)
+   Quadro quadrado e discreto. A moldura continua visível mesmo
+   quando a imagem ainda não foi colocada. */
+.cartao__capa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(220px, 100%);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+/* BLOCO 4: Imagem dentro da capa
+   "cover" amplia a imagem para preencher toda a área quadrada,
+   mantendo as bordas arredondadas da capa. */
+.cartao__imagem {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* BLOCO 5: Título do cartão */
+.cartao__titulo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* BLOCO 6: Descrição
+   "flex-grow" empurra os botões para o pé do cartão, deixando os
+   três cartões alinhados mesmo com textos de tamanhos diferentes. */
+.cartao__descricao {
+  flex-grow: 1;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+/* BLOCO 7: Área dos botões e avisos */
+.cartao__acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+/* BLOCO 8: Botão (formato de pílula, com contorno)
+   Este é o botão secundário, como "Baixar PDF". */
+.cartao__botao {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 240px;
+  padding: 0.7rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--branco);
+  text-decoration: none;
+  background: transparent;
+  border: 1.5px solid var(--ciano);
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+
+.cartao__botao:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* BLOCO 9: Botão principal
+   Preenchido com a cor de destaque. Usado em "Visualizar" e
+   "Assistir". */
+.cartao__botao--principal {
+  color: var(--azul-escuro);
+  background: var(--ciano);
+}
+
+.cartao__botao--principal:hover {
+  background: #8fe3f8;
+}
+
+/* BLOCO 10: Avisos ("Em breve", "Carregando...")
+   Pílula só com contorno, sem clique. */
+.cartao__aviso {
+  display: inline-flex;
+  padding: 0.6rem 1.4rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--texto-suave);
+  border: 1px solid var(--borda-vidro);
+  border-radius: 999px;
+}

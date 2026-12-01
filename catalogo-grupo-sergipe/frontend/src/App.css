@@ -1,0 +1,24 @@
+/* ============================================================
+   index.css — Estilos globais (valem para o site inteiro)
+   ============================================================ */
+
+/* BLOCO 1: Reset
+   Remove as margens e espaçamentos padrão do navegador, para que
+   o visual fique igual em qualquer aparelho. O "box-sizing" faz o
+   tamanho de cada caixa incluir o espaçamento interno. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* BLOCO 2: Base da página
+   Define a fonte padrão, o fundo e a cor do texto.
+   Depois vamos trocar essas cores pelas do Grupo Sergipe. */
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #ffffff;
+  color: #111827;
+}
