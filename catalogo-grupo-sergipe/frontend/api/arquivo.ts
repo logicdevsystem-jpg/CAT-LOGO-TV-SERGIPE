@@ -32,6 +32,11 @@ export default async function handler(
     res.status(500).json({ erro: 'Chave da API do Drive não configurada.' })
     return
   }
+  // Redireciona o PDF direto para o Google (leitor nativo, sem passar pelo servidor)
+if (req.query.modo === 'direto') {
+  res.redirect(302, `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=view`)
+  return
+}
 
   try {
     const urlArquivo = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}`

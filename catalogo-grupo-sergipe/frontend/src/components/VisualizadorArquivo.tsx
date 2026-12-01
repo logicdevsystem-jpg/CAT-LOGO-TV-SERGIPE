@@ -1,7 +1,7 @@
-import { lazy, Suspense } from 'react'
+
 import './VisualizadorArquivo.css'
 
-const PdfVisualizador = lazy(() => import('./PdfVisualizador'))
+
 
 function VisualizadorArquivo() {
   const parametros = new URLSearchParams(window.location.search)
@@ -29,17 +29,23 @@ function VisualizadorArquivo() {
         <div className="visualizador__imagem-container">
           <img className="visualizador__imagem" src={endereco} alt={nome} />
         </div>
-      ) : tipo === 'pdf' ? (
+            ) : tipo === 'pdf' ? (
         arquivoId ? (
-          <Suspense
-            fallback={
-              <p className="visualizador__pdf-mensagem" role="status">
-                Preparando visualizador...
-              </p>
-            }
-          >
-            <PdfVisualizador url={endereco} nome={nome} />
-          </Suspense>
+          <div className="visualizador__pdf-nativo">
+            <a
+              className="visualizador__abrir"
+              href={`/api/arquivo?id=${encodeURIComponent(arquivoId)}&modo=direto`}
+              target="_blank"
+              rel="noopener"
+            >
+              Abrir PDF
+            </a>
+            <iframe
+              className="visualizador__arquivo"
+              src={`/api/arquivo?id=${encodeURIComponent(arquivoId)}&modo=direto`}
+              title={nome}
+            />
+          </div>
         ) : (
           <p className="visualizador__pdf-mensagem" role="alert">
             Arquivo não informado.
