@@ -5,6 +5,7 @@ import {
   type PDFDocumentProxy,
 } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { carregarPaginaCache, salvarPaginaCache } from '../services/pdfPageCache'
 
 GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -18,15 +19,47 @@ type PdfPaginaProps = {
   numero: number
   raiz: HTMLDivElement | null
   proporcao: number
+  chaveCache: string
 }
 
-function PdfPagina({ documento, numero, raiz, proporcao }: PdfPaginaProps) {
+function PdfPagina({
+  documento,
+  numero,
+  raiz,
+  proporcao,
+  chaveCache,
+}: PdfPaginaProps) {
   const paginaRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [visivel, setVisivel] = useState(false)
   const [largura, setLargura] = useState(0)
   const [renderizada, setRenderizada] = useState(false)
   const [erro, setErro] = useState(false)
+  const [imagemCache, setImagemCache] = useState<string | null>(null)
+  const [tentativa, setTentativa] = useState(0)
+
+  useEffect(() => {
+    if (!visivel) return
+
+    let cancelada = false
+    let enderecoImagem: string | null = null
+
+    void carregarPaginaCache(chaveCache)
+      .then((blob) => {
+        if (!blob || cancelada) return
+        enderecoImagem = URL.createObjectURL(blob)
+        setImagemCache(enderecoImagem)
+      })
+      .catch((cacheError: unknown) => {
+        console.warn('Não foi possível ler a página em cache.', cacheError)
+      })
+
+    return () => {
+      cancelada = true
+      if (enderecoImagem) URL.revokeObjectURL(enderecoImagem)
+      setImagemCache(null)
+    }
+  }, [chaveCache, visivel])
 
   useEffect(() => {
     const elemento = paginaRef.current
@@ -79,7 +112,8 @@ function PdfPagina({ documento, numero, raiz, proporcao }: PdfPaginaProps) {
 
         const viewportOriginal = pagina.getViewport({ scale: 1 })
         const escala = largura / viewportOriginal.width
-        const escalaTela = Math.min(window.devicePixelRatio || 1, 2)
+        const limiteDensidade = window.innerWidth < 768 ? 1.5 : 2
+        const escalaTela = Math.min(window.devicePixelRatio || 1, limiteDensidade)
         const viewport = pagina.getViewport({ scale: escala * escalaTela })
 
         canvas.width = Math.ceil(viewport.width)
@@ -88,9 +122,26 @@ function PdfPagina({ documento, numero, raiz, proporcao }: PdfPaginaProps) {
         const tarefa = pagina.render({ canvas, viewport })
         cancelarRenderizacao = () => tarefa.cancel()
         await tarefa.promise
-        if (!cancelada) setRenderizada(true)
-      } catch {
-        if (!cancelada) setErro(true)
+        if (!cancelada) {
+          setRenderizada(true)
+          canvas.toBlob(
+            (blob) => {
+              if (!blob || cancelada) return
+              void salvarPaginaCache(chaveCache, blob).catch(
+                (cacheError: unknown) => {
+                  console.warn('Não foi possível salvar a página em cache.', cacheError)
+                },
+              )
+            },
+            'image/webp',
+            0.88,
+          )
+        }
+      } catch (renderError) {
+        if (!cancelada) {
+          console.error(`Falha ao renderizar a página ${numero}.`, renderError)
+          setErro(true)
+        }
       }
     }
 
@@ -102,7 +153,7 @@ function PdfPagina({ documento, numero, raiz, proporcao }: PdfPaginaProps) {
       canvas.width = 0
       canvas.height = 0
     }
-  }, [documento, largura, numero, visivel])
+  }, [chaveCache, documento, largura, numero, tentativa, visivel])
 
   return (
     <div
@@ -111,14 +162,44 @@ function PdfPagina({ documento, numero, raiz, proporcao }: PdfPaginaProps) {
       style={!renderizada ? { aspectRatio: String(proporcao) } : undefined}
       aria-label={`Página ${numero}`}
     >
+      {!renderizada && imagemCache && (
+        <img
+          className="visualizador__pdf-cache"
+          src={imagemCache}
+          alt={`Página ${numero} em cache`}
+        />
+      )}
       {!renderizada && (
-        <span className="visualizador__pdf-status" role={erro ? 'alert' : 'status'}>
-          {erro
-            ? `Não foi possível renderizar a página ${numero}.`
-            : visivel
-              ? `Carregando página ${numero}...`
-              : `Página ${numero}`}
-        </span>
+        <div
+          className="visualizador__pdf-status"
+          role={erro ? 'alert' : 'status'}
+          style={imagemCache ? { background: 'rgba(255, 255, 255, 0.55)' } : undefined}
+        >
+          {erro ? (
+            <span>
+              Não foi possível renderizar a página {numero}.
+              <button
+                type="button"
+                className="visualizador__pdf-repetir"
+                onClick={() => {
+                  setErro(false)
+                  setTentativa((valor) => valor + 1)
+                }}
+              >
+                Tentar novamente
+              </button>
+            </span>
+          ) : (
+            <div className="visualizador__pdf-pagina-carregando">
+              <progress
+                className="visualizador__pdf-pagina-progresso"
+                max={100}
+                aria-label={`Carregando página ${numero}`}
+              />
+              <span>Carregando página {numero}...</span>
+            </div>
+          )}
+        </div>
       )}
       <canvas
         ref={canvasRef}
@@ -130,11 +211,48 @@ function PdfPagina({ documento, numero, raiz, proporcao }: PdfPaginaProps) {
 }
 
 function PdfVisualizador({ url, nome }: PdfVisualizadorProps) {
-  const [documento, setDocumento] = useState<PDFDocumentProxy | null>(null)
-  const [quantidadePaginas, setQuantidadePaginas] = useState(0)
+  const [documentoCarregado, setDocumentoCarregado] = useState<{
+    url: string
+    documento: PDFDocumentProxy
+  } | null>(null)
   const [proporcao, setProporcao] = useState(0.707)
-  const [erro, setErro] = useState(false)
+  const [urlComErro, setUrlComErro] = useState<string | null>(null)
+  const [tentativa, setTentativa] = useState(0)
+  const [progresso, setProgresso] = useState({
+    url: '',
+    carregado: 0,
+    total: 0,
+  })
+  const [previaCache, setPreviaCache] = useState<{
+    url: string
+    imagem: string
+  } | null>(null)
   const [raiz, setRaiz] = useState<HTMLDivElement | null>(null)
+  const documento =
+    documentoCarregado?.url === url ? documentoCarregado.documento : null
+  const erro = urlComErro === url
+  const imagemPrevia = previaCache?.url === url ? previaCache.imagem : null
+
+  useEffect(() => {
+    let cancelada = false
+    let enderecoImagem: string | null = null
+    const chaveCache = `${url}:pagina:1`
+
+    void carregarPaginaCache(chaveCache)
+      .then((blob) => {
+        if (!blob || cancelada) return
+        enderecoImagem = URL.createObjectURL(blob)
+        setPreviaCache({ url, imagem: enderecoImagem })
+      })
+      .catch((cacheError: unknown) => {
+        console.warn('Não foi possível ler a prévia em cache.', cacheError)
+      })
+
+    return () => {
+      cancelada = true
+      if (enderecoImagem) URL.revokeObjectURL(enderecoImagem)
+    }
+  }, [url])
 
   useEffect(() => {
     let cancelado = false
@@ -145,6 +263,10 @@ function PdfVisualizador({ url, nome }: PdfVisualizadorProps) {
       disableAutoFetch: true,
     })
 
+    tarefa.onProgress = ({ loaded, total }) => {
+      if (!cancelado) setProgresso({ url, carregado: loaded, total })
+    }
+
     void tarefa.promise
       .then(async (pdf) => {
         const primeiraPagina = await pdf.getPage(1)
@@ -152,18 +274,28 @@ function PdfVisualizador({ url, nome }: PdfVisualizadorProps) {
 
         const viewport = primeiraPagina.getViewport({ scale: 1 })
         setProporcao(viewport.width / viewport.height)
-        setQuantidadePaginas(pdf.numPages)
-        setDocumento(pdf)
+        setDocumentoCarregado({ url, documento: pdf })
       })
-      .catch(() => {
-        if (!cancelado) setErro(true)
+      .catch((erroCarregamento: unknown) => {
+        if (!cancelado) {
+          console.error('Não foi possível carregar o PDF.', erroCarregamento)
+          setUrlComErro(url)
+        }
       })
 
     return () => {
       cancelado = true
       void tarefa.destroy()
     }
-  }, [url])
+  }, [tentativa, url])
+
+  const porcentagem =
+    progresso.url === url && progresso.total
+      ? Math.min(
+          100,
+          Math.round((progresso.carregado / progresso.total) * 100),
+        )
+    : undefined
 
   return (
     <div
@@ -173,22 +305,61 @@ function PdfVisualizador({ url, nome }: PdfVisualizadorProps) {
       aria-busy={!documento && !erro}
     >
       {erro ? (
-        <p className="visualizador__pdf-mensagem" role="alert">
-          Não foi possível carregar o PDF. Tente recarregar a página.
-        </p>
+        <div className="visualizador__pdf-mensagem" role="alert">
+          {imagemPrevia && (
+            <img
+              className="visualizador__pdf-cache-preview"
+              src={imagemPrevia}
+              alt="Primeira página salva para visualização rápida"
+            />
+          )}
+          <p>
+            {imagemPrevia
+              ? 'Não foi possível carregar o PDF completo. A primeira página salva está disponível acima.'
+              : 'Não foi possível carregar o PDF.'}
+          </p>
+          <button
+            type="button"
+            className="visualizador__pdf-repetir"
+            onClick={() => {
+              setUrlComErro(null)
+              setProgresso({ url, carregado: 0, total: 0 })
+              setTentativa((valor) => valor + 1)
+            }}
+          >
+            Tentar novamente
+          </button>
+        </div>
       ) : !documento ? (
-        <p className="visualizador__pdf-mensagem" role="status">
-          Carregando PDF...
-        </p>
+        <div className="visualizador__pdf-mensagem" role="status">
+          {imagemPrevia && (
+            <img
+              className="visualizador__pdf-cache-preview"
+              src={imagemPrevia}
+              alt="Primeira página salva para visualização rápida"
+            />
+          )}
+          <progress
+            className="visualizador__pdf-progresso"
+            max={100}
+            value={porcentagem}
+            aria-label="Progresso do carregamento do PDF"
+          />
+          <p>
+            Aguarde, carregando o arquivo
+            {porcentagem === undefined ? '...' : `: ${porcentagem}%`}
+          </p>
+        </div>
       ) : (
         <div className="visualizador__pdf-paginas">
-          {Array.from({ length: quantidadePaginas }, (_, indice) => (
+          {Array.from({ length: documento.numPages }, (_, indice) => (
             <PdfPagina
               key={indice + 1}
               documento={documento}
               numero={indice + 1}
               raiz={raiz}
               proporcao={proporcao}
+              chaveCache={`${url}:pagina:${indice + 1}`}
             />
           ))}
         </div>

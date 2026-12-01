@@ -21,6 +21,8 @@ export default async function handler(
   res: VercelResponse,
 ) {
   const id = String(req.query.id ?? '')
+  const tipo = String(req.query.tipo ?? '')
+  const ehPdf = tipo === 'pdf'
   const chave = process.env.GOOGLE_DRIVE_API_KEY
 
   if (!id) {
@@ -32,11 +34,6 @@ export default async function handler(
     res.status(500).json({ erro: 'Chave da API do Drive não configurada.' })
     return
   }
-  // Redireciona o PDF direto para o Google (leitor nativo, sem passar pelo servidor)
-if (req.query.modo === 'direto') {
-  res.redirect(302, `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=view`)
-  return
-}
 
   try {
     const urlArquivo = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}`
@@ -64,12 +61,21 @@ if (req.query.modo === 'direto') {
       }
     }
 
-    const parametrosConteudo = new URLSearchParams({
-      alt: 'media',
-      key: chave,
-    })
+    const parametrosConteudo = ehPdf
+      ? new URLSearchParams({
+          id,
+          export: 'download',
+          confirm: 't',
+        })
+      : new URLSearchParams({
+          alt: 'media',
+          key: chave,
+        })
+    const urlConteudo = ehPdf
+      ? `https://drive.usercontent.google.com/download?${parametrosConteudo}`
+      : `${urlArquivo}?${parametrosConteudo}`
     const resposta = await fetch(
-      `${urlArquivo}?${parametrosConteudo}`,
+      urlConteudo,
       {
         headers: req.headers.range ? { Range: req.headers.range } : undefined,
       },
@@ -82,7 +88,9 @@ if (req.query.modo === 'direto') {
 
     res.setHeader(
       'Content-Type',
-      resposta.headers.get('content-type') ?? 'application/octet-stream',
+      ehPdf
+        ? 'application/pdf'
+        : resposta.headers.get('content-type') ?? 'application/octet-stream',
     )
     res.setHeader('Content-Disposition', 'inline')
     const acceptRanges = resposta.headers.get('accept-ranges')
@@ -101,8 +109,15 @@ if (req.query.modo === 'direto') {
         ? String(tamanhoArquivo)
         : null)
     if (contentLength) res.setHeader('Content-Length', contentLength)
-    res.setHeader('Cache-Control', 'private, max-age=300')
     res.status(resposta.status)
+    if (resposta.status === 200 || resposta.status === 206) {
+      res.setHeader('Cache-Control', 'public, max-age=120')
+      res.setHeader(
+        'Vercel-CDN-Cache-Control',
+        'max-age=3600, stale-while-revalidate=3600, stale-if-error=86400',
+      )
+      res.setHeader('Vary', 'Range')
+    }
 
     if (resposta.body) {
       await pipeline(Readable.from(lerEmPartes(resposta.body)), res)

@@ -29,9 +29,9 @@ function criarResposta(): ResponseStub {
   return resposta
 }
 
-function criarRequisicao(range?: string): VercelRequest {
+function criarRequisicao(range?: string, tipo?: string): VercelRequest {
   return {
-    query: { id: 'pdf-1' },
+    query: { id: 'pdf-1', tipo },
     headers: range ? { range } : {},
   } as unknown as VercelRequest
 }
@@ -59,18 +59,36 @@ describe('api/arquivo', () => {
       )
       .mockResolvedValueOnce(
         new Response('conteudo do PDF', {
-          headers: { 'Content-Type': 'application/pdf' },
+          headers: { 'Content-Type': 'application/octet-stream' },
         }),
       )
     vi.stubGlobal('fetch', fetchMock)
 
     const resposta = criarResposta()
     const corpo = lerCorpo(resposta)
-    await handler(criarRequisicao(), resposta as unknown as VercelResponse)
+    await handler(
+      criarRequisicao(undefined, 'pdf'),
+      resposta as unknown as VercelResponse,
+    )
 
     expect(resposta.statusCode).toBe(200)
     expect(resposta.headersMap.get('accept-ranges')).toBe('bytes')
     expect(resposta.headersMap.get('content-length')).toBe('338791312')
+    expect(resposta.headersMap.get('content-type')).toBe('application/pdf')
+    expect(resposta.headersMap.get('cache-control')).toBe(
+      'public, max-age=120',
+    )
+    expect(resposta.headersMap.get('vercel-cdn-cache-control')).toBe(
+      'max-age=3600, stale-while-revalidate=3600, stale-if-error=86400',
+    )
+    expect(resposta.headersMap.get('vary')).toBe('Range')
+    const urlConteudo = new URL(fetchMock.mock.calls[1][0] as string)
+    expect(urlConteudo.origin + urlConteudo.pathname).toBe(
+      'https://drive.usercontent.google.com/download',
+    )
+    expect(urlConteudo.searchParams.get('confirm')).toBe('t')
+    expect(urlConteudo.searchParams.get('export')).toBe('download')
+    expect(urlConteudo.searchParams.get('id')).toBe('pdf-1')
     expect((await corpo).toString()).toBe('conteudo do PDF')
   })
 
@@ -92,17 +110,29 @@ describe('api/arquivo', () => {
     const resposta = criarResposta()
     const corpo = lerCorpo(resposta)
     await handler(
-      criarRequisicao('bytes=0-1'),
+      criarRequisicao('bytes=0-1', 'pdf'),
       resposta as unknown as VercelResponse,
     )
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
+    const urlConteudo = new URL(fetchMock.mock.calls[0][0] as string)
+    expect(urlConteudo.origin + urlConteudo.pathname).toBe(
+      'https://drive.usercontent.google.com/download',
+    )
+    expect(urlConteudo.searchParams.get('confirm')).toBe('t')
     expect(fetchMock.mock.calls[0][1]).toEqual({
       headers: { Range: 'bytes=0-1' },
     })
     expect(resposta.statusCode).toBe(206)
     expect(resposta.headersMap.get('content-range')).toBe('bytes 0-1/100')
     expect(resposta.headersMap.get('content-length')).toBe('2')
+    expect(resposta.headersMap.get('cache-control')).toBe(
+      'public, max-age=120',
+    )
+    expect(resposta.headersMap.get('vercel-cdn-cache-control')).toBe(
+      'max-age=3600, stale-while-revalidate=3600, stale-if-error=86400',
+    )
+    expect(resposta.headersMap.get('vary')).toBe('Range')
     expect((await corpo).toString('hex')).toBe('0102')
   })
 })
