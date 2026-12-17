@@ -17,14 +17,20 @@ npm run lint
 npm run build
 ```
 
+## Book 2027 local
+
+O PDF do Book de Projetos 2027 fica em
+`public/ebooks/BOOK 2027 - GRUPO SERGIPE.pdf` e e aberto diretamente pelo
+navegador, sem consulta ao Google Drive. Para atualizar o ebook, substitua esse
+arquivo mantendo o mesmo nome.
+
 ## Integracao com Google Drive
 
 Configure `GOOGLE_DRIVE_API_KEY` no ambiente da Vercel ou em `.env.local` no
-desenvolvimento local. A API aceita somente as tres pastas configuradas em
+desenvolvimento local. A API aceita somente as pastas configuradas em
 `api/arquivos.ts`:
 
 - `/api/arquivos?pasta=55-anos`
-- `/api/arquivos?pasta=book-2027`
 - `/api/arquivos?pasta=videos-2027`
 
 A listagem percorre todas as paginas do Google Drive. O catalogo atualiza a

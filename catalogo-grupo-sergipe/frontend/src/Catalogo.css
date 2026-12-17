@@ -94,3 +94,43 @@
   line-height: 1.5;
   color: var(--texto-suave);
 }
+
+.voltar-inicio {
+  position: fixed;
+  z-index: 20;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: #0a4fc4;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(2, 20, 56, 0.35);
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.voltar-inicio:hover {
+  background: #083f98;
+  transform: translateY(-2px);
+}
+
+.voltar-inicio:focus-visible {
+  outline: 3px solid #66d8f6;
+  outline-offset: 3px;
+}
+
+.voltar-inicio svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voltar-inicio {
+    transition: none;
+  }
+}

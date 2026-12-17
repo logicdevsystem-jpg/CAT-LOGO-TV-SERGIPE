@@ -13,7 +13,7 @@ import './Hero.css'
 // BLOCO 2: Componente Hero
 function Hero() {
   return (
-    <header className="hero">
+    <header id="home" className="hero">
       <div className="container hero__conteudo">
         {/* BLOCO 2.2: Logo do Grupo Sergipe */}
         <Imagem

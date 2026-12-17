@@ -15,10 +15,8 @@ export type Arquivo = {
   miniatura: string // imagem de capa do arquivo
 }
 
-// BLOCO 2: Nomes das pastas
-// São os mesmos nomes aceitos pelo backend (api/arquivos.ts).
-// Se digitar um nome diferente, o TypeScript avisa o erro.
-export type NomeDaPasta = '55-anos' | 'book-2027' | 'videos-2027'
+// BLOCO 2: Nomes das pastas do Drive
+export type NomeDaPasta = '55-anos' | 'videos-2027'
 
 // BLOCO 3: Formato da resposta completa do backend
 type RespostaApi = {
@@ -27,7 +25,7 @@ type RespostaApi = {
 }
 
 // BLOCO 4: Função que busca os arquivos
-// Uso: const lista = await buscarArquivos('book-2027')
+// Uso: const lista = await buscarArquivos('55-anos')
 export async function buscarArquivos(pasta: NomeDaPasta): Promise<Arquivo[]> {
   // Faz o pedido ao backend, que consulta o Google Drive
   const resposta = await fetch(`/api/arquivos?pasta=${pasta}`, {

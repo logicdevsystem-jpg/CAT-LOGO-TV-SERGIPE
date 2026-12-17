@@ -24,14 +24,14 @@ export const materiais: Material[] = [
   },
 
   // CARTÃO 2: Book de Projetos 2027
-  // Já tem 1 PDF. O link da pasta do Drive será colocado depois,
-  // quando recebermos o compartilhamento.
+  // O PDF fica em public/ebooks e é servido diretamente pelo site.
   {
     id: 'book-2027',
     titulo: 'Book de Projetos 2027',
     descricao:
       'Conheça as oportunidades comerciais, projetos e propostas para 2027.',
     imagem: imagens.cardBook,
+    arquivoLocal: { url: '/ebooks/BOOK%202027%20-%20GRUPO%20SERGIPE.pdf' },
   },
 
   // CARTÃO 3: Vídeos dos Projetos 2027

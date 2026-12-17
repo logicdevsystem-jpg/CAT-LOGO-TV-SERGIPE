@@ -16,7 +16,6 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 // assim ninguém usa este backend para espiar outras pastas.
 const PASTAS: Record<string, string> = {
   '55-anos': '1QQAMUiao9c3BF0RR3AIWTrJno9Fs9Ya-',
-  'book-2027': '1zi6Ntvi8weI57lLN98UXyRjWZJRQAB1e',
   'videos-2027': '1v97LRYlzz8-8KJwt-HmUUSLpC0VneltO',
 }
 

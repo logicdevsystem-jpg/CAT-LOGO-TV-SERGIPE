@@ -1,13 +1,12 @@
 // ============================================================
 // components/CartaoMaterial.tsx — Cartão de um material do catálogo
 // ============================================================
-// Cada cartão pergunta ao backend o que há na sua pasta do Drive e
-// decide o que mostrar: botões de abrir/baixar ou o aviso "Em breve".
+// Cartões locais abrem seu arquivo diretamente; os demais consultam o Drive.
 
 // BLOCO 1: Importações
 // useEffect/useState = permitem buscar dados e guardar o resultado
 // Imagem            = nossa imagem que não quebra se faltar o arquivo
-// buscarArquivos    = pede a lista de arquivos ao backend
+// buscarArquivos    = pede a lista de arquivos remotos ao backend
 // Arquivo/Material  = moldes (tipos) dos dados
 // CartaoMaterial.css = estilos do cartão (criamos no próximo passo)
 import { useEffect, useState } from 'react'
@@ -33,10 +32,14 @@ type Situacao = 'carregando' | 'pronto' | 'erro'
 function CartaoMaterial({ material }: CartaoMaterialProps) {
   // 4.1: Memória do cartão: a lista de arquivos e a situação da busca
   const [arquivos, setArquivos] = useState<Arquivo[]>([])
-  const [situacao, setSituacao] = useState<Situacao>('carregando')
+  const [situacao, setSituacao] = useState<Situacao>(
+    material.id === 'book-2027' ? 'pronto' : 'carregando',
+  )
 
-  // 4.2: Busca os arquivos da pasta quando o cartão aparece na tela
+  // 4.2: Busca apenas os arquivos que continuam armazenados no Drive
   useEffect(() => {
+    if (material.id === 'book-2027') return
+
     let cancelado = false
 
     const atualizar = async () => {
@@ -70,7 +73,9 @@ function CartaoMaterial({ material }: CartaoMaterialProps) {
 
   // 4.3: Decisões com base no que chegou
   // A pasta tem conteúdo quando a busca terminou e há pelo menos 1 arquivo
-  const temConteudo = situacao === 'pronto' && arquivos.length > 0
+  const temConteudo =
+    material.id === 'book-2027' ||
+    (situacao === 'pronto' && arquivos.length > 0)
 
   const linkDoArquivo = (arquivo: Arquivo) =>
     `?arquivo=${encodeURIComponent(arquivo.id)}&nome=${encodeURIComponent(arquivo.nome)}&tipo=${encodeURIComponent(arquivo.tipo)}`
@@ -114,7 +119,15 @@ function CartaoMaterial({ material }: CartaoMaterialProps) {
         )}
 
         {/* Botões: aparecem só quando a pasta tem arquivos */}
-        {temConteudo && (
+        {material.id === 'book-2027' && (
+          <a
+            href={material.arquivoLocal.url}
+            className="cartao__botao cartao__botao--principal"
+          >
+            Visualizar
+          </a>
+        )}
+        {material.id !== 'book-2027' && temConteudo && (
           arquivos.map((arquivo, indice) => (
             <a
               key={arquivo.id}

@@ -13,6 +13,14 @@ const material: Material = {
   titulo: 'Book de Projetos',
   descricao: 'Materiais comerciais',
   imagem: '/book.jpg',
+  arquivoLocal: { url: '/ebooks/BOOK%202027%20-%20GRUPO%20SERGIPE.pdf' },
+}
+
+const materialRemoto: Material = {
+  id: '55-anos',
+  titulo: '55 anos da TV Sergipe',
+  descricao: 'Materiais especiais',
+  imagem: '/55-anos.jpg',
 }
 
 describe('CartaoMaterial', () => {
@@ -27,9 +35,19 @@ describe('CartaoMaterial', () => {
   it('exibe o aviso em breve quando a pasta esta vazia', async () => {
     vi.mocked(buscarArquivos).mockResolvedValue([])
 
-    render(<CartaoMaterial material={material} />)
+    render(<CartaoMaterial material={materialRemoto} />)
 
     expect(await screen.findByText('Em breve')).toBeInTheDocument()
+  })
+
+  it('abre o ebook local sem consultar a API do Drive', () => {
+    render(<CartaoMaterial material={material} />)
+
+    expect(screen.getByRole('link', { name: 'Visualizar' })).toHaveAttribute(
+      'href',
+      material.arquivoLocal.url,
+    )
+    expect(buscarArquivos).not.toHaveBeenCalled()
   })
 
   it('exibe um botao para cada arquivo da pasta', async () => {
@@ -56,7 +74,7 @@ describe('CartaoMaterial', () => {
       },
     ])
 
-    render(<CartaoMaterial material={material} />)
+    render(<CartaoMaterial material={materialRemoto} />)
 
     expect(await screen.findAllByText('Visualizar')).toHaveLength(2)
   })
@@ -64,7 +82,7 @@ describe('CartaoMaterial', () => {
   it('exibe indisponivel quando a consulta falha', async () => {
     vi.mocked(buscarArquivos).mockRejectedValue(new Error('falha'))
 
-    render(<CartaoMaterial material={material} />)
+    render(<CartaoMaterial material={materialRemoto} />)
 
     expect(
       await screen.findByText('Indisponível no momento'),
