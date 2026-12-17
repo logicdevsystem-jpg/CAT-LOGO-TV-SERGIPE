@@ -31,7 +31,10 @@ export const materiais: Material[] = [
     descricao:
       'Conheça as oportunidades comerciais, projetos e propostas para 2027.',
     imagem: imagens.cardBook,
-    arquivoLocal: { url: '/ebooks/BOOK%202027%20-%20GRUPO%20SERGIPE.pdf' },
+    arquivoLocal: {
+      nome: 'BOOK 2027 - GRUPO SERGIPE',
+      url: '/ebooks/BOOK%202027%20-%20GRUPO%20SERGIPE.pdf',
+    },
   },
 
   // CARTÃO 3: Vídeos dos Projetos 2027

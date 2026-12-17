@@ -14,8 +14,9 @@ import VisualizadorArquivo from './components/VisualizadorArquivo'
 function App() {
   const parametros = new URLSearchParams(window.location.search)
   const arquivoId = parametros.get('arquivo')
+  const arquivoLocal = parametros.get('url')
 
-  if (arquivoId) {
+  if (arquivoId || arquivoLocal) {
     return <VisualizadorArquivo />
   }
 

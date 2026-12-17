@@ -13,7 +13,10 @@ const material: Material = {
   titulo: 'Book de Projetos',
   descricao: 'Materiais comerciais',
   imagem: '/book.jpg',
-  arquivoLocal: { url: '/ebooks/BOOK%202027%20-%20GRUPO%20SERGIPE.pdf' },
+  arquivoLocal: {
+    nome: 'BOOK 2027 - GRUPO SERGIPE',
+    url: '/ebooks/BOOK%202027%20-%20GRUPO%20SERGIPE.pdf',
+  },
 }
 
 const materialRemoto: Material = {
@@ -40,13 +43,15 @@ describe('CartaoMaterial', () => {
     expect(await screen.findByText('Em breve')).toBeInTheDocument()
   })
 
-  it('abre o ebook local sem consultar a API do Drive', () => {
+  it('abre o visualizador interno do ebook sem consultar a API do Drive', () => {
     render(<CartaoMaterial material={material} />)
 
-    expect(screen.getByRole('link', { name: 'Visualizar' })).toHaveAttribute(
-      'href',
-      material.arquivoLocal.url,
-    )
+    const linkVisualizar = screen.getByRole('link', { name: 'Visualizar' })
+    const destino = new URL(linkVisualizar.getAttribute('href')!, window.location.origin)
+
+    expect(destino.searchParams.get('url')).toBe(material.arquivoLocal.url)
+    expect(destino.searchParams.get('nome')).toBe(material.arquivoLocal.nome)
+    expect(destino.searchParams.get('tipo')).toBe('pdf')
     expect(buscarArquivos).not.toHaveBeenCalled()
   })
 

@@ -13,7 +13,7 @@ type MaterialBase = {
 export type Material =
   | (MaterialBase & {
       id: 'book-2027'
-      arquivoLocal: { url: string }
+      arquivoLocal: { nome: string; url: string }
     })
   | (MaterialBase & {
       id: NomeDaPasta

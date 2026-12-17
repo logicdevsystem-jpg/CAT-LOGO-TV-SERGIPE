@@ -80,6 +80,15 @@ function CartaoMaterial({ material }: CartaoMaterialProps) {
   const linkDoArquivo = (arquivo: Arquivo) =>
     `?arquivo=${encodeURIComponent(arquivo.id)}&nome=${encodeURIComponent(arquivo.nome)}&tipo=${encodeURIComponent(arquivo.tipo)}`
 
+  const linkDoArquivoLocal = (arquivo: { nome: string; url: string }) => {
+    const parametros = new URLSearchParams({
+      url: arquivo.url,
+      nome: arquivo.nome,
+      tipo: 'pdf',
+    })
+    return `?${parametros.toString()}`
+  }
+
   const textoDoArquivo = (arquivo: Arquivo) =>
     arquivo.tipo === 'pdf'
       ? 'Visualizar'
@@ -121,7 +130,7 @@ function CartaoMaterial({ material }: CartaoMaterialProps) {
         {/* Botões: aparecem só quando a pasta tem arquivos */}
         {material.id === 'book-2027' && (
           <a
-            href={material.arquivoLocal.url}
+            href={linkDoArquivoLocal(material.arquivoLocal)}
             className="cartao__botao cartao__botao--principal"
           >
             Visualizar

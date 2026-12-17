@@ -20,9 +20,10 @@ npm run build
 ## Book 2027 local
 
 O PDF do Book de Projetos 2027 fica em
-`public/ebooks/BOOK 2027 - GRUPO SERGIPE.pdf` e e aberto diretamente pelo
-navegador, sem consulta ao Google Drive. Para atualizar o ebook, substitua esse
-arquivo mantendo o mesmo nome.
+`public/ebooks/BOOK 2027 - GRUPO SERGIPE.pdf` e abre no visualizador interno do
+site, sem consulta ao Google Drive. O leitor usa o arquivo estatico para exibir
+o documento, e o botao do visualizador oferece o download. Para atualizar o
+ebook, substitua esse arquivo mantendo o mesmo nome.
 
 ## Integracao com Google Drive
 

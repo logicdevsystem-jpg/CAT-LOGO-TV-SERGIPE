@@ -41,7 +41,7 @@
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 20px;
-  background: #ffffff;
+  background: transparent;
 }
 
 /* BLOCO 4: Imagem dentro da capa
